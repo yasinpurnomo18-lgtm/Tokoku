@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Katalog Berwarna — Demo</title>
+  <meta name="description" content="Katalog produk berwarna, siap dipublish ke GitHub Pages" />
+  <style>
+    :root{
+      --bg:#0f172a;
+      --card:#0b1220;
+      --glass: rgba(255,255,255,0.06);
+      --accent1: #ff6b6b;
+      --accent2: #ffd166;
+      --accent3: #6bf178;
+      --accent4: #6bd0ff;
+      --text:#e6eef8;
+      --muted:#9fb0c8;
+      --radius:14px;
+      --gap:18px;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0; font-family:Inter, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial;
+      background: linear-gradient(135deg,#071019 0%, #0b1220 40%, #071334 100%);
+      color:var(--text); -webkit-font-smoothing:antialiased; padding:40px;
+    }
+    header{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:28px}
+    .brand{display:flex;gap:12px;align-items:center}
+    .logo{width:56px;height:56px;border-radius:12px;background:linear-gradient(135deg,var(--accent1),var(--accent4));display:grid;place-items:center;font-weight:700;color:#061020}
+    h1{font-size:20px;margin:0}
+    p.lead{margin:0;color:var(--muted)}
+
+    .controls{display:flex;gap:12px;align-items:center}
+    .search{background:var(--glass);border-radius:999px;padding:10px 14px;min-width:220px;border:1px solid rgba(255,255,255,0.04)}
+    .search input{background:transparent;border:0;outline:0;color:var(--text);width:100%}
+    .color-filter{display:flex;gap:8px}
+    .dot{width:14px;height:14px;border-radius:4px;box-shadow:0 2px 6px rgba(0,0,0,0.35);cursor:pointer;border:2px solid rgba(255,255,255,0.04)}
+
+    main{display:grid;grid-template-columns:1fr;gap:var(--gap);}
+    .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:18px}
+    .card{background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));padding:14px;border-radius:12px;border:1px solid rgba(255,255,255,0.03);backdrop-filter: blur(6px);}
+    .thumb{height:140px;border-radius:10px;margin-bottom:10px;display:grid;place-items:center;font-weight:700;color:#041022}
+    .title{font-size:15px;margin:0}
+    .meta{font-size:13px;color:var(--muted);margin:8px 0}
+    .tags{display:flex;gap:8px;flex-wrap:wrap}
+    .tag{padding:6px 8px;border-radius:999px;font-size:12px;background:rgba(255,255,255,0.03)}
+
+    footer{margin-top:28px;color:var(--muted);font-size:13px}
+
+    /* responsive */
+    @media (max-width:640px){body{padding:18px} .controls{flex-direction:column;align-items:stretch} .search{min-width:unset}}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="logo">KG</div>
+      <div>
+        <h1>Katalog Berwarna</h1>
+        <p class="lead">Template katalog statis—siap dipublish di GitHub Pages</p>
+      </div>
+    </div>
+    <div class="controls">
+      <div class="search" title="Cari produk">
+        <input id="search" placeholder="Cari produk, kategori, atau tag..." />
+      </div>
+      <div class="color-filter" title="Filter warna">
+        <div class="dot" data-color="all" style="background:linear-gradient(135deg,var(--accent1),var(--accent4));" aria-label="Semua"></div>
+        <div class="dot" data-color="merah" style="background:var(--accent1)" aria-label="Merah"></div>
+        <div class="dot" data-color="kuning" style="background:var(--accent2)" aria-label="Kuning"></div>
+        <div class="dot" data-color="hijau" style="background:var(--accent3)" aria-label="Hijau"></div>
+        <div class="dot" data-color="biru" style="background:var(--accent4)" aria-label="Biru"></div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="grid" id="grid">
+      <!-- cards akan di-render oleh JS -->
+    </section>
+    <footer>
+      &copy; <span id="year"></span> Katalog Berwarna — Built with ❤️, publish ke GitHub Pages
+    </footer>
+  </main>
+
+  <script>
+    // DATA: ubah atau ambil dari file JSON untuk katalog Anda
+    const items = [
+      {id:1,title:'Kursi Retro',price:'Rp 450.000',category:'Furniture',color:'merah',imageText:'KR',tags:['rumah','kayu']},
+      {id:2,title:'Lampu Neon',price:'Rp 120.000',category:'Lighting',color:'kuning',imageText:'LN',tags:['lampu','dekor']},
+      {id:3,title:'Tanaman Hias',price:'Rp 85.000',category:'Dekor',color:'hijau',imageText:'TH',tags:['tanaman','hias']},
+      {id:4,title:'Speaker Portable',price:'Rp 350.000',category:'Elektronik',color:'biru',imageText:'SP',tags:['audio','musik']},
+      {id:5,title:'Meja Lipat',price:'Rp 290.000',category:'Furniture',color:'kuning',imageText:'ML',tags:['meja','portabel']}
+    ];
+
+    const grid = document.getElementById('grid');
+    const yearEl = document.getElementById('year'); yearEl.textContent = new Date().getFullYear();
+
+    function render(list){
+      grid.innerHTML = '';
+      if(!list.length){grid.innerHTML = '<p style="color:var(--muted)">Tidak ada produk ditemukan.</p>'; return}
+      list.forEach(it=>{
+        const card = document.createElement('article'); card.className='card';
+        const thumb = document.createElement('div'); thumb.className='thumb';
+        // warna thumb berdasarkan warna item
+        const colorMap = {
+          merah:'linear-gradient(135deg,var(--accent1),#ffb3b3)',
+          kuning:'linear-gradient(135deg,var(--accent2),#fff0c2)',
+          hijau:'linear-gradient(135deg,var(--accent3),#caffe9)',
+          biru:'linear-gradient(135deg,var(--accent4),#cfefff)'
+        };
+        thumb.style.background = colorMap[it.color] || colorMap['biru'];
+        thumb.textContent = it.imageText;
+
+        const title = document.createElement('h3'); title.className='title'; title.textContent = it.title;
+        const meta = document.createElement('div'); meta.className='meta'; meta.textContent = it.price + ' • ' + it.category;
+        const tagsWrap = document.createElement('div'); tagsWrap.className='tags';
+        it.tags.forEach(t=>{const span=document.createElement('span');span.className='tag';span.textContent=t;tagsWrap.appendChild(span)});
+
+        card.appendChild(thumb); card.appendChild(title); card.appendChild(meta); card.appendChild(tagsWrap);
+        grid.appendChild(card);
+      })
+    }
+
+    render(items);
+
+    // Search + filter
+    const searchInput = document.getElementById('search');
+    searchInput.addEventListener('input', ()=>applyFilters());
+    document.querySelectorAll('.dot').forEach(d=>d.addEventListener('click', e=>{
+      document.querySelectorAll('.dot').forEach(x=>x.style.outline=''); e.currentTarget.style.outline='3px solid rgba(255,255,255,0.06)';
+      applyFilters();
+    }));
+
+    function applyFilters(){
+      const q = searchInput.value.trim().toLowerCase();
+      const activeDot = [...document.querySelectorAll('.dot')].find(d=>d.style.outline); // selected
+      const color = activeDot ? activeDot.dataset.color : 'all';
+
+      const filtered = items.filter(it=>{
+        if(color && color!=='all' && it.color!==color) return false;
+        if(!q) return true;
+        const hay = (it.title+' '+it.category+' '+it.tags.join(' ')).toLowerCase();
+        return hay.includes(q);
+      });
+      render(filtered);
+    }
+
+    // set default selected dot = all
+    document.querySelector('.dot[data-color="all"]').style.outline='3px solid rgba(255,255,255,0.06)';
+  </script>
+
+  <!--
+    Cara publish ke GitHub Pages:
+    1) Buat repo baru (mis. "katalog-berwarna").
+    2) Tambahkan file ini sebagai index.html di root.
+    3) Commit & push ke branch "main".
+    4) Di GitHub -> Settings -> Pages, pilih branch "main" dan folder "/ (root)", lalu Save.
+    5) Tunggu beberapa menit — situs akan tersedia di https://<username>.github.io/<repo>
+
+    Tips lanjut:
+    - Supaya data terpisah: simpan items di file data.json dan fetch() di JS.
+    - Untuk katalog besar, gunakan pagination atau lazy-loading.
+    - Ganti font, warna, dan grid sesuai kebutuhan.
+  -->
+</body>
+</html>
